@@ -101,10 +101,7 @@ None of these interact with the Solr query itself — there's no explicit HTTP c
 
 ## API documentation
 
-The API is described in OpenAPI 3 in `src/main/resources/api-docs/openapi.yaml`, written by hand because the search is a plain servlet with nothing to generate the description from. Update it along with any change to the request parameters or the response. The app serves it under `/imagesearch/api-docs`, following the convention of [pwa-technologies#1588](https://github.com/arquivo/pwa-technologies/issues/1588), so Apache's existing `/imagesearch` proxy publishes it without changes:
-
-- Swagger UI: `/imagesearch/api-docs`, e.g. http://localhost:8080/imagesearch/api-docs
-- OpenAPI 3 description (JSON): `/imagesearch/api-docs/v3`
+The API is described in OpenAPI 3 in `src/main/resources/api-docs/openapi.yaml`, written by hand because the search is a plain servlet with nothing to generate the description from. Update it along with any change to the request parameters or the response. The app serves it as JSON at `/imagesearch/api-docs/v3` (e.g. http://localhost:8080/imagesearch/api-docs/v3), following the convention of [pwa-technologies#1588](https://github.com/arquivo/pwa-technologies/issues/1588), so Apache's existing `/imagesearch` proxy publishes it without changes. It's browsed in the central Swagger UI at https://arquivo.pt/api-docs, which lists every public Arquivo.pt API; this app has no Swagger UI of its own.
 
 ## Health Check
 
