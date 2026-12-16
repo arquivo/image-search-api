@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -70,8 +71,6 @@ class ApiDocsServletTest {
             public void setWriteListener(WriteListener writeListener) {
             }
         });
-        lenient().when(request.getContextPath()).thenReturn("");
-        lenient().when(request.getServletPath()).thenReturn("/imagesearch/api-docs");
     }
 
     private void get(String pathInfo) throws Exception {
@@ -107,13 +106,6 @@ class ApiDocsServletTest {
     }
 
     @Test
-    void redirectsToTheTrailingSlashSoRelativeFilesResolve() throws Exception {
-        get(null);
-
-        verify(response).sendRedirect("/imagesearch/api-docs/");
-    }
-
-    @Test
     void servesTheSpecAsJson() throws Exception {
         get("/v3");
 
@@ -122,33 +114,10 @@ class ApiDocsServletTest {
         assertTrue(body.toString(StandardCharsets.UTF_8).startsWith("{\"openapi\":\"3.0.3\""));
     }
 
-    @Test
-    void servesTheSwaggerUiPageWithAContentSecurityPolicy() throws Exception {
-        get("/");
-
-        verify(response).setContentType("text/html;charset=UTF-8");
-        verify(response).setHeader("Content-Security-Policy", ApiDocsServlet.CONTENT_SECURITY_POLICY);
-        assertTrue(body.toString(StandardCharsets.UTF_8).contains("swagger-ui-bundle.js"));
-    }
-
-    @Test
-    void servesOwnSwaggerInitializerPointingAtTheSpec() throws Exception {
-        get("/swagger-initializer.js");
-
-        assertTrue(body.toString(StandardCharsets.UTF_8).contains("url: \"v3\""));
-    }
-
-    @Test
-    void servesSwaggerUiFilesFromTheWebjar() throws Exception {
-        get("/swagger-ui-bundle.js");
-
-        verify(response).setContentType("text/javascript;charset=UTF-8");
-        assertTrue(body.size() > 100_000);
-    }
-
     @ParameterizedTest
-    @ValueSource(strings = {"/oauth2-redirect.html", "/index.html", "/../openapi.yaml", "/missing.js", "/v3/x"})
-    void answers404ForAnythingElse(String pathInfo) throws Exception {
+    @NullSource
+    @ValueSource(strings = {"/", "/index.html", "/swagger-ui-bundle.js", "/../openapi.yaml", "/v3/", "/v3/x"})
+    void answers404ForAnythingButTheSpec(String pathInfo) throws Exception {
         get(pathInfo);
 
         verify(response).sendError(HttpServletResponse.SC_NOT_FOUND);
